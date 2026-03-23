@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather Tracker</title>
+  <style>
+
+    /* ── Day Mode (default) ── */
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1a78c2, #1a3a8f);
+      min-height: 100vh;
+      padding: 30px 20px;
+    }
+
+    /* ── Night Mode ── */
+    body.night {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    }
+
+    /* Toggle button */
+    .toggle-btn {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .toggle-btn:hover { background: rgba(255,255,255,0.25); }
+
+    h1 {
+      text-align: center;
+      color: white;
+      font-size: 1.8rem;
+      margin-bottom: 24px;
+    }
+
+    .layout {
+      display: flex;
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+      align-items: flex-start;
+    }
+
+    /* ── Panels ── */
+    .left-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      width: 40%;
+    }
+
+    .right-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      width: 60%;
+      min-height: 180px;
+    }
+
+    /* Night panel */
+    body.night .left-panel,
+    body.night .right-panel {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      color: #111;
+    }
+
+    body.night .panel-title { color: #e2e8f0; }
+
+    /* ── Search ── */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid #ccc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      background: white;
+      color: #111;
+    }
+
+    body.night .search-row input {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+
+    .search-row input:focus { border-color: #1a78c2; }
+
+    .search-row button {
+      padding: 10px 20px;
+      background: #e8531a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .search-row button:hover { background: #c94310; }
+
+    /* ── History ── */
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: #333;
+    }
+
+    body.night .history-item {
+      background: #0f172a;
+      color: #cbd5e1;
+    }
+
+    .history-item:hover { background: #dbeafe; }
+    body.night .history-item:hover { background: #1e3a5f; }
+
+    .history-item .del-btn {
+      background: none;
+      border: none;
+      color: #e53e3e;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .no-history { font-size: 0.82rem; color: #999; }
+    body.night .no-history { color: #64748b; }
+
+    /* ── Weather Info ── */
+    .weather-info { text-align: center; padding: 10px 0; }
+
+    .weather-info .city {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #111;
+    }
+    body.night .weather-info .city { color: #f1f5f9; }
+
+    .weather-info .emoji {
+      font-size: 4rem;
+      display: block;
+      margin: 10px 0 6px;
+    }
+
+    .weather-info .temp {
+      font-size: 2.4rem;
+      font-weight: bold;
+      color: #1a78c2;
+    }
+    body.night .weather-info .temp { color: #60a5fa; }
+
+    .weather-info .desc {
+      font-size: 0.9rem;
+      color: #555;
+      text-transform: capitalize;
+      margin-top: 4px;
+    }
+    body.night .weather-info .desc { color: #94a3b8; }
+
+    .weather-info .extra {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: #444;
+    }
+
+    .weather-info .extra div {
+      background: #f1f5f9;
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+
+    body.night .weather-info .extra div {
+      background: #0f172a;
+      color: #cbd5e1;
+    }
+
+    /* ── Error / Loading ── */
+    .error {
+      color: #e53e3e;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .loading {
+      color: #1a78c2;
+      font-size: 0.82rem;
+      display: none;
+    }
+    body.night .loading { color: #60a5fa; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Day / Night toggle -->
+  <button class="toggle-btn" onclick="toggleNight()" id="toggleBtn">🌙 Night</button>
+
+  <h1>⛅ Weather Tracker</h1>
+
+  <div class="layout">
+
+    <!-- Left: Search + History -->
+    <div class="left-panel">
+      <div class="panel-title">Search City</div>
+
+      <div class="search-row">
+        <input type="text" id="cityInput" placeholder="Delhi, London"
+          onkeydown="if(event.key==='Enter') searchWeather()" />
+        <button onclick="searchWeather()">Search</button>
+      </div>
+
+      <div class="error" id="errorMsg"></div>
+      <div class="loading" id="loadingMsg">Loading...</div>
+
+      <div class="panel-title">Search History</div>
+      <div id="historyList">
+        <p class="no-history">No history yet.</p>
+      </div>
+    </div>
+
+    <!-- Right: Weather Info -->
+    <div class="right-panel">
+      <div class="panel-title">Weather Info</div>
+      <div id="weatherResult"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const API_KEY = '2aebb67c2bdf9c3ccb3868dc00075003';
+
+    let history = [];
+    let isNight = false;
+
+    // Day / Night toggle
+    function toggleNight() {
+      isNight = !isNight;
+      document.body.classList.toggle('night', isNight);
+      document.getElementById('toggleBtn').textContent = isNight ? '☀️ Day' : '🌙 Night';
+    }
+
+    // Emoji based on weather ID
+    function getEmoji(id) {
+      if (id >= 200 && id < 300) return '⛈️';
+      if (id >= 300 && id < 400) return '🌦️';
+      if (id >= 500 && id < 600) return '🌧️';
+      if (id >= 600 && id < 700) return '❄️';
+      if (id >= 700 && id < 800) return '🌫️';
+      if (id === 800)             return isNight ? '🌙' : '☀️';
+      if (id === 801)             return '🌤️';
+      if (id === 802)             return '⛅';
+      if (id >= 803)              return '☁️';
+      return '🌡️';
+    }
+
+    async function searchWeather() {
+      const city = document.getElementById('cityInput').value.trim();
+      if (!city) return showError('Please enter a city name.');
+
+      showError('');
+      document.getElementById('loadingMsg').style.display = 'block';
+      document.getElementById('weatherResult').innerHTML = '';
+
+      try {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.message);
+        }
+
+        const data = await response.json();
+        showWeather(data);
+        addHistory(city);
+
+      } catch (e) {
+        showError('❌ ' + e.message);
+      } finally {
+        document.getElementById('loadingMsg').style.display = 'none';
+      }
+    }
+
+    function showWeather(data) {
+      const emoji = getEmoji(data.weather[0].id);
+
+      document.getElementById('weatherResult').innerHTML = `
+        <div class="weather-info">
+          <div class="city">${data.name}, ${data.sys.country}</div>
+          <span class="emoji">${emoji}</span>
+          <div class="temp">${Math.round(data.main.temp)}°C</div>
+          <div class="desc">${data.weather[0].description}</div>
+          <div class="extra">
+            <div>💧 Humidity: ${data.main.humidity}%</div>
+            <div>💨 Wind: ${data.wind.speed} m/s</div>
+            <div>🌡 Feels: ${Math.round(data.main.feels_like)}°C</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addHistory(city) {
+      history = history.filter(h => h.toLowerCase() !== city.toLowerCase());
+      history.unshift(city);
+      if (history.length > 6) history = history.slice(0, 6);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      if (history.length === 0) {
+        list.innerHTML = '<p class="no-history">No history yet.</p>';
+        return;
+      }
+      list.innerHTML = history.map((city, i) => `
+        <div class="history-item" onclick="loadCity('${city}')">
+          <span>🕘 ${city}</span>
+          <button class="del-btn" onclick="deleteHistory(event, ${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function loadCity(city) {
+      document.getElementById('cityInput').value = city;
+      searchWeather();
+    }
+
+    function deleteHistory(e, index) {
+      e.stopPropagation();
+      history.splice(index, 1);
+      renderHistory();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg;
+      el.style.display = msg ? 'block' : 'none';
+    }
+  </script>
+
+</body>
+</html>
